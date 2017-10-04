@@ -4,7 +4,7 @@
 |:---|:---|
 |**NameSpace**|`MQTTLib.ClientConnection`|
 |**Super**|`Object`|
-|**Implements**||
+|**Implements**| n/a |
 
 ## Properties
 
