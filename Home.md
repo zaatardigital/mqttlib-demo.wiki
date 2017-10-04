@@ -1,5 +1,5 @@
 ***
-:warning: _**This wiki is still under construction. Pages will be added as soon as they are available.**_
+:warning: _**This wiki is still under construction. Pages will be added as soon as they are available.**_ :warning:
 
 _Take a look at the side bar menu to see what pages are available and check the Projects board to the progression of the writing.
 thanks for your patience._
