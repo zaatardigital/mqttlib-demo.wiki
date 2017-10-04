@@ -1,8 +1,7 @@
 ***
-:warning: _**This wiki is still under construction. More pages will be added as soon as they are available.**_ :warning:
+:warning: _**This wiki is still under construction. More pages will be added as soon as they are available.**_
 
-_Take a look at the side bar menu to see what pages are available and check the Projects board to the progression of the writing.
-thanks for your patience._
+_Take a look at the side bar menu to see what pages are available. Thanks for your patience._
 ***
 
 **MQTTLib** is a library written in [Xojo](http://xojo.com) for implementing the [MQTT Protocol](https://en.wikipedia.org/wiki/MQTT) in a nice way in your own projects. It comes as a module containing the classes, interfaces and other stuff.
