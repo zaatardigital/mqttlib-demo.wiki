@@ -5,32 +5,32 @@
 
 You're all set.
 
-## Setup and connect the ClientConnection
+## Setup and connect the ClientConnection as a window control
 
 In a window, drag & drop a `ClientConnection` form the `MQTTLib` module and name it `MQTTClient`. Use the following code in a method to connect to the broker/server.
 
 ```Xojo
-// set the verbose mode
-MQTTLib.VerboseMode = True
-
-// Setup the socket
+// Create and setup the socket
 Dim theSocket As New TCPSocket
+
 theSocket.Address = "test.mosquitto.org" // Change for your server address
 theSocket.Port = MQTTLib.kDefaultPort
 
-// Setup the connection options
+// Create and setup the connection options
 Dim theConnectOptions As New MQTTLib.OptionsCONNECT
 
 theConnectOptions.KeepAlive = 30
 theConnectOptions.ClientID = "Client12345678" // Use your own client id
-theConnectOptions.PasswordFlag = False
 theConnectOptions.CleanSessionFlag = True
-theConnectOptions.UsernameFlag = False
-theConnectOptions.WillFlag = False
 
 Me.MQTTClient.Setup New MQTTLib.TCPSocketAdapter( theSocket ), theConnectOptions
 Me.MQTTClient.Connect
 ```
+For simple setup like unsecure TCP with no last will and no credentials you can use the `EasyTCPConnection()` method:
+
+```
+Me.MQTTClient.EasyTCPConnect( "test.mosquitto.org", MQTTLib.kDefaultPort, "Client12345678", True, 30 )
+````
 
 _The values used may change depending on your setup_.
 
@@ -55,16 +55,16 @@ theMessage.PacketID = thePacketID
 Self.MQTTClient.Publish theMessage
 ```
 
-If you're not providing a packet id, one will automatically be assigned by the `ClientConnection` instance right before sending the control packet. If you need it after the sending, then it's up to you to assign it and store it. You can use your own packet id, but always calling `ClientConnection.NewPacketID` should avoid any conflicts.
+If you're not providing a packet id, one will automatically be assigned by the `ClientConnection` instance right before sending the control packet. If you need it after the sending, check `theMessage.PacketID`property. You can use your own packet id but it's entirely up to you to assign it and store it. Always calling `ClientConnection.NewPacketID` is strongly recommended to avoid any conflicts.
 
 Depending on the QoS (Quality of Service) used, you may have to handle one or two of the following events:
  1. At Most Once Delivery
-    * _There is no response for this QoS_.
+    * There is no further process for this QoS.
  2. At Least Once Delivery
-    * ReceivedPUBACK(inPacketID As UInt16)
+    * `ReceivedPUBACK(inPacketID As UInt16`
  3. Exactly Once Delivery
-    * ReceivedPUBREC(inPacketID As UInt16)
-    * Event ReceivedPUBCOMP(inPacketID As UInt16)
+    * `ReceivedPUBREC(inPacketID As UInt16) As Boolean`
+    * `ReceivedPUBCOMP(inPacketID As UInt16) As Boolean`
 
 ## Subscribing
 
@@ -93,7 +93,7 @@ After receiving the subscribing request, the server will answer with a single SU
 
 ## Receiving Messages
 
-When the client receives a message, the `ClientConnection.ReceivedPUBLISH()` event is triggered. The `inPublish` parameter will hold the message, the topic, the QoS level and the PacketID.
+When the client receives a message, the `ClientConnection.ReceivedPUBLISH() As Boolean` event is triggered. The `inPublish` parameter will hold the message, the topic, the QoS level and the PacketID.
  
 ```Xojo
 Sub ReceivedPUBLISH(inPublish As MQTTLib.OptionsPUBLISH) Handles ReceivedPUBLISH
@@ -105,16 +105,18 @@ Sub ReceivedPUBLISH(inPublish As MQTTLib.OptionsPUBLISH) Handles ReceivedPUBLISH
 End Sub
 ```
 
+The QoS used may require further control packet sending. If you return `False`, the client will handle the response itself. Otherwise (i.e. returning `True`) it will assume you handle the reply by yourself. This is also true for the `ReceivedPUBREC()` and `ReceivedPUBREL()` events.
+
 Depending of the QoS events further steps will occur.
 
  1. At Most Once Delivery
-    * Nothing further will happen.
+    * There is no further process.
  2. At Least Once Delivery
-    * The client will automatically send a PUBACK control packet.
+    * The client must send a PUBACK control packet. No further sending is needed.
  3. Exactly Once Delivery
-    * The Client will automatically send a PUBREC control packet.
-    * The server will reply with a PUBREL control packet, trigerring the `ReceivedPUBREL(inPacketID As UInt16)` event.
-    * The client will automatically send a PUBCOMP control packet.
+    * The Client must send a PUBREC control packet.
+    * The server will reply with a PUBREL control packet, trigerring the `ReceivedPUBREL(inPacketID As UInt16) As Boolean` event.
+    * The client must send a PUBCOMP control packet. This will end the exchange.
 
 ## Unsubscribing
 
