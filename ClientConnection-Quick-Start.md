@@ -95,7 +95,7 @@ After receiving the subscribing request, the server will answer with a single SU
 
 When the client receives a message, the `ClientConnection.ReceivedPUBLISH()` event is triggered. The `inPublish` parameter will hold the message, the topic, the QoS level and the PacketID.
  
-```
+```Xojo
 Sub ReceivedPUBLISH(inPublish As MQTTLib.OptionsPUBLISH) Handles ReceivedPUBLISH
 
   MsgBox "PUBLISH received with packet id #" + Str( inPublish.PacketID ) _
