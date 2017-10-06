@@ -22,31 +22,50 @@ An error has occurred. Use the __MQTTLib.Error__ enumeration to identify the rea
 
 ### ReceivedPINGRESP()
 
-The client received a PINGRESP control packet. This is part of the keep alive connection.
+The client received a PINGRESP packet. This is part of the keep alive connection.
 
 ### ReceivedPUBACK(inPacketID As UInt16)
 
-The PUBACK control packet is sent by the server to acknowledge the reception of a PUBLISH control packet sent with the At Least Once Delivery QoS. There is no further process needed.
+_Part of the At Least Once Delivery QoS flow._
+
+The PUBACK packet is sent by the server to acknowledge the reception of a PUBLISH packet sent with the At Least Once Delivery QoS. There is no further process needed.
 
 ### ReceivedPUBCOMP(inPacketID As UInt16)
 
-The PUBCOMP is the last control packet sent when using the Exactly Once Delivery QoS. It means that the entire transaction went well and is now over.
+_Part of the Exactly Once Delivery QoS flow_
+
+The PUBCOMP is the last packet sent when using the Exactly Once Delivery QoS. It means that the entire transaction went well and is now over.
 
 ### ReceivedPUBLISH(inPublish As MQTTLib.OptionsPUBLISH) As Boolean
 
-The server sent a PUBLISH control packet. The message topic, QoS and content are provided by inPublish's properties. Return __True__ if you want to handle the QoS flow by yourself. 
+The server sent a PUBLISH packet. The message topic, QoS and content are provided by inPublish's properties. Return `False`if you want to let the client handle  the QoS flow by itself.
+
+If you return __True__ You'll have to handle the reply to the server yourself if needed:
+ - __At Most Once Delivery QoS level__: No further action is needed.
+ - __At Least Once Delivery QoS level__: A single PUBACK with the same packet id will close the exchange.
+ - __Exactly Once Delivery QoS Level__: You'll have to send a PUBREC packet with the same packet ID than the PUBLISH packet and handle the next PUBREL packet send by the server in __ReceivedPUBREL()__ event.
+ 
+ If you want more informations about MQTT's Quality of Service (QoS) flows, click [here](http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html) and go to section 4.3.
 
 ### ReceivedPUBREC(inPacketID As UInt16) As Boolean
 
 _Part of the Exactly Once Delivery QoS flow_
 
-The server sent a PUBLISH control packet. The message topic, QoS and content are provided by inPublish properties. Return __True__ if you want to handle the QoS flow by yourself. 
+The server received a PUBLISH packet identified by inPacketID and sends back a PUBREC packet with the same id. Return __True__ if you want to handle the QoS flow by yourself, which includes sending the PUBREL packet before the server's timeout.
 
 ### ReceivedPUBREL(inPacketID As UInt16) As Boolean
 
+_Part of the Exactly Once Delivery QoS flow_
+
+The server has received a PUBREC packet identified by inPacketID and replies with a PUBREL packet with the same id. Return __True__ if you want to handle the QoS flow by yourself, which includes sending the final PUBCOMP with the same id within the server's time out. If you returtn `False` or no value, the client will send the reply itself.
+
 ### ReceivedSUBACK(inSUBACKData As MQTTLib.OptionsSUBACK)
 
+The server has received a SUBSCRIBE packet and replies with a SUBACK packet with the same id and containing data about the subscriptions topic by topic. See [here](http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html) in section 3.9.
+
 ### ReceivedUNSUBACK(inPacketID As UInt16)
+
+The server acknowledges the reception of an UNSUBSCRIBE packet identified by inPacketID.
 
 ## Properties
 
@@ -68,13 +87,17 @@ Start the connection process to the server. When the connection is effective, th
 
 Use this method to perform a clean disconnection. The client will close __both__ MQTT and transport connections.
 
+### EasyTCPConnect(inHost As String, inPort As Integer, inClientID As String, inCleanSession As Boolean, inKeepAlive As UInt16)
+
+
+
 ### NewPacketID() As UInt16
 
 Generate an unused packet id. Using this method each time you need a packet id will avoid any conflicts with an already in use packet id.
 
 ### PingBroker()
 
-Calling this method will send a PING Control packet to the server. If no PINGRESP if received within the allowed time out, the __Error__ event will be triggered with __inError__ set to __MQTTLib.Error.PINGTimedOut__.
+Calling this method will send a PING packet to the server. If no PINGRESP if received within the allowed time out, the __Error__ event will be triggered with __inError__ set to __MQTTLib.Error.PINGTimedOut__.
 
 ### Publish(inOptions As MQTTLib.OptionsPUBLISH)
 
@@ -100,7 +123,7 @@ Self.MQTTClient.Publish theMessage
 
 ### SendPUBACK(inPacketID As UInt16)
 
-Used to send a PUBACK control packet in response to a PUBLISH control packet using At Least Once Delivery QoS. If the packet id is 0, an __MQTTLib.ProtocolException__ will be raised.
+Used to send a PUBACK packet in response to a PUBLISH packet using At Least Once Delivery QoS. If the packet id is 0, an __MQTTLib.ProtocolException__ will be raised.
 
 ### Setup(inSocketAdapter As MQTTLib.SocketAdapter, inConnectionSetup As MQTTLib.OptionsCONNECT)
   
