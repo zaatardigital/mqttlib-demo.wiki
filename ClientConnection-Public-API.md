@@ -89,11 +89,11 @@ Use this method to perform a clean disconnection. The client will close __both__
 
 ### EasyTCPConnect(inHost As String, inPort As Integer, inClientID As String, inCleanSession As Boolean, inKeepAlive As UInt16)
 
-
+This is the simplest way to setup and initiate an unsecured TCP connection with no last will and credentials. You just have to provide the host's address, the TCP port to use, the clientID, the CleanSession flag and the KeepAlive time. To See more detaiils about these properties, click [here](http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html) and go to section 3.1.
 
 ### NewPacketID() As UInt16
 
-Generate an unused packet id. Using this method each time you need a packet id will avoid any conflicts with an already in use packet id.
+Generate an unused packet id. Using this method each time you need a packet id will avoid any conflicts with an already in use packet id. 
 
 ### PingBroker()
 
@@ -126,8 +126,15 @@ Self.MQTTClient.Publish theMessage
 Used to send a PUBACK packet in response to a PUBLISH packet using At Least Once Delivery QoS. If the packet id is 0, an __MQTTLib.ProtocolException__ will be raised.
 
 ### Setup(inSocketAdapter As MQTTLib.SocketAdapter, inConnectionSetup As MQTTLib.OptionsCONNECT)
+
+You have to call this method before connecting to provide a __SocketAdapter__ and the setup of the CONNECT packet.
+
+_This step is not needed if you're using the _EasyTCPConnect_ to connect to the server._
   
 ### Subscribe(inOptions As MQTTLib.OptionsSUBSCRIBE)
 
+Use this method to subscribe to one of more topics. _inOptions_ will provide the topic name(s) or filter(s), the requested QoS(s) and a packet id which will help to identify the SUBACK packet the server will send back. If you don't provide a packet id, the client will assigned one automatically.
+
 ### Unsubscribe(inOptions As MQTTLib.OptionsUNSUBSCRIBE)
 
+Use this method to unsubscribe to one of more topics. _inOptions_ will provide the topic name(s) or filter(s) and a packet id which will help to identify the SUBACK packet the server will send back. If you don't provide a packet id, the client will assigned one automatically.
