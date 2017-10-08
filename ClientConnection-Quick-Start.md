@@ -1,7 +1,7 @@
 ## Adding MQTTLib module to your project
 
  * Download and open the latest MQTTLib-demo project available in the GitHub repository [here](https://github.com/zaatardigital/mqttlib-demo/releases).
- * Drag & drop (or copy & paste) **both** __MQTTLib__ and __zd__ modules into your project.
+ * Drag & drop (or copy & paste) both __MQTTLib__ and __zd__ modules into your project.
 
 You're all set.
 
