@@ -7,7 +7,7 @@ You're all set.
 
 ## Setup and connect the ClientConnection as a window control
 
-In a window, drag & drop a __ClientConnection__ form the __MQTTLib__ module and name it __MQTTClient__. Use the following code in a method to connect to the broker/server.
+In a window, drag & drop a __ClientConnection__ form the __MQTTLib__ module and name it __MQTTClient__. Use the following code in a method to connect to the server.
 
 ```Xojo
 // Create and setup the socket
