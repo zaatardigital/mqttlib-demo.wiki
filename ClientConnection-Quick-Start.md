@@ -1,13 +1,13 @@
 ## Adding MQTTLib module to your project
 
  * Download and open the latest MQTTLib-demo project available in the GitHub repository [here](https://github.com/zaatardigital/mqttlib-demo/releases).
- * Drag & drop (or copy & paste) **both** __MQTTLib__ and __zd__ modules into your project.
+ * Drag & drop (or copy & paste) both __MQTTLib__ and __zd__ modules into your project.
 
 You're all set.
 
 ## Setup and connect the ClientConnection as a window control
 
-In a window, drag & drop a __ClientConnection__ form the __MQTTLib__ module and name it __MQTTClient__. Use the following code in a method to connect to the broker/server.
+In a window, drag & drop a __ClientConnection__ form the __MQTTLib__ module and name it __MQTTClient__. Use the following code in a method to connect to the server.
 
 ```Xojo
 // Create and setup the socket
