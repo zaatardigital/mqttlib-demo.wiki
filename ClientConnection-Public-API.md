@@ -75,8 +75,6 @@ _Read only_
 
 This property is __True__ when the client is connected to the server, __False__ otherwise.
 
-## Constructor
-
 ## Methods
 
 ### Connect()
