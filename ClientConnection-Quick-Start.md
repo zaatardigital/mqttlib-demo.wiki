@@ -141,8 +141,10 @@ The server will reply with a SUBACK control packet that has the same packet ID t
 
 ## Disconnect
 
-```
-MQTTClient.Disconnect
-```
+To cleanly close the connection from the server, simply call the __MQTTClient.Disconnect__.
 
-This will trigger the __Error(inMessage As String, inError As MQTTLib.Error)__ event with the __MQTTLib.Error.LostConnection__ value for the __inError__ parameter
+A clean disconnection implies the following:
+ * The server will discard any Last Will message without publishing it.
+ * The network connection established by the __SocketAdapter__ is closed.
+ * The triggerring of the __Error(inMessage As String, inError As MQTTLib.Error)__ event with the __inError__ parameter's value set to __MQTTLib.Error.LostConnection__.
+ * The __ClientConnection.Connected__ will return __False__.
