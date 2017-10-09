@@ -141,7 +141,7 @@ The server will reply with a SUBACK control packet that has the same packet ID t
 
 ## Disconnect
 
-To cleanly close the connection from the server, simply call the __MQTTClient.Disconnect__.
+To cleanly close the connection from the server, simply call the __MQTTClient.Disconnect() method.__
 
 A clean disconnection implies the following:
  * The server will discard any Last Will message without publishing it.
