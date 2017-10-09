@@ -93,7 +93,7 @@ After receiving the subscribing request, the server will answer with a single SU
 
 ## Receiving Messages
 
-When the client receives a message, the __ClientConnection.ReceivedPUBLISH() As Boolean__ event is triggered. The __inPublish__ parameter will hold the message, the topic, the QoS level and the PacketID.
+When the client receives a message, the __ReceivedPUBLISH() As Boolean__ event is triggered. The __inPublish__ parameter will hold the message, the topic, the QoS level and the PacketID.
  
 ```Xojo
 Sub ReceivedPUBLISH(inPublish As MQTTLib.OptionsPUBLISH) Handles ReceivedPUBLISH
@@ -137,12 +137,14 @@ theOptions.PacketID = thePacketID
 Self.MQTTClient.Unsubscribe theOptions
 ```
 
-The server will reply with a SUBACK control packet that has the same packet ID to confirm the unsubscription. This will trigger the __ClientConnection.ReceivedUNSUBACK(inPacketID As UInt16)__ event.
+The server will reply with a SUBACK control packet that has the same packet ID to confirm the unsubscription. This will trigger the __ReceivedUNSUBACK(inPacketID As UInt16)__ event.
 
 ## Disconnect
 
-```
-MQTTClient.Disconnect
-```
+To cleanly close the connection from the server, simply call the __MQTTClient.Disconnect__.
 
-This will trigger the __Error(inMessage As String, inError As MQTTLib.Error)__ event with the __MQTTLib.Error.LostConnection__ value for the __inError__ parameter
+A clean disconnection implies the following:
+ * The server will discard any Last Will message without publishing it.
+ * The network connection established by the __SocketAdapter__ is closed.
+ * The triggerring of the __Error(inMessage As String, inError As MQTTLib.Error)__ event with the __inError__ parameter's value set to __MQTTLib.Error.LostConnection__.
+ * The __ClientConnection.Connected__ will return __False__.
